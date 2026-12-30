@@ -1,0 +1,13 @@
+# Changelog
+
+All notable changes to `dsh-mcp-iframe` are documented in this file.
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-31
+
+### Added
+- Initial release of `dsh-mcp-iframe` (bare npm package, zero third-party runtime dependencies, Node `^24.22.3 || >=26.13.1`, DSH `^0.4.1-alpha.1`).
+- SEP-1865 `ui://` URI validator, strict CSP compiler, anti-`allow-same-origin` sandbox builder, and double-iframe proxy bundle generator.
+- Session-token verified `postMessage` JSON-RPC 2.0 host bridge (`McpIframeBridgeSession`) covering the full MCP Apps lifecycle and allowlist-gated `tools/call`.
+- `_meta.ui.resourceUri` parser, `@deepseek-ai/dsh-client-ui-slots` descriptor builder, and headless CLI fallback renderer.

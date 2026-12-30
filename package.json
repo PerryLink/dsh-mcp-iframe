@@ -1,0 +1,76 @@
+{
+  "name": "dsh-mcp-iframe",
+  "version": "0.1.0",
+  "description": "Zero-dependency MCP Apps (SEP-1865, ui://) double-iframe sandbox host and postMessage JSON-RPC 2.0 bridge for DeepSeek Harness, with strict CSP compilation, anti-same-origin enforcement, DSH UI Slot descriptors, and headless fallback.",
+  "license": "Apache-2.0",
+  "author": "PerryLink",
+  "type": "module",
+  "main": "./src/index.mjs",
+  "types": "./types.d.ts",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./sandbox": "./src/security/sandbox.mjs",
+    "./bridge": "./src/protocol/bridge.mjs",
+    "./slot": "./src/host/slot.mjs",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "src",
+    "cordis.patch.yml",
+    "types.d.ts",
+    "README.md",
+    "README-en.md",
+    "CHANGELOG.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "cordis-plugin",
+    "mcp",
+    "mcp-apps",
+    "sep-1865",
+    "iframe",
+    "sandbox",
+    "perrylink"
+  ],
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1",
+    "dsh": "^0.4.1-alpha.1"
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": ">=4.2.0 <5.0.0",
+    "@deepseek-ai/dsh-client-ui-slots": ">=0.4.0-alpha.1 <0.5.0-0"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/cordis": {
+      "optional": true
+    },
+    "@deepseek-ai/dsh-client-ui-slots": {
+      "optional": true
+    }
+  },
+  "dsh": {
+    "manifestVersion": 1,
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "capabilities": [
+      "ui:slot",
+      "mcp:apps",
+      "service:dshMcpIframe"
+    ],
+    "labels": [
+      "mcp",
+      "mcp-apps",
+      "ui",
+      "sandbox",
+      "iframe"
+    ]
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "check": "node --test test/*.test.mjs"
+  }
+}

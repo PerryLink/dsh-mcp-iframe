@@ -1,0 +1,7 @@
+plugins:
+  dsh-mcp-iframe:
+    defaultDisplayMode: inline
+    allowForms: true
+    allowPopupsToEscapeSandbox: false
+    maxActiveSessions: 32
+    headlessFallback: true

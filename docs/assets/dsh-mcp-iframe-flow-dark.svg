@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 300" width="960" height="300" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#60A5FA"/>
+    </marker>
+  </defs>
+  <rect width="960" height="300" rx="14" fill="#0F172A" stroke="#334155" stroke-width="1.5"/>
+  <text x="28" y="34" font-size="15" font-weight="700" fill="#F8FAFC">dsh-mcp-iframe — SEP-1865 (ui://) Double-Iframe Sandbox &amp; Bridge</text>
+  <text x="28" y="54" font-size="12" fill="#94A3B8">Never emits allow-same-origin · Strict CSP outside comments · Explicit hostOrigin · timingSafeEqual sessionToken</text>
+
+  <rect x="28" y="76" width="248" height="196" rx="10" fill="#1E293B" stroke="#60A5FA" stroke-width="1.5"/>
+  <text x="44" y="100" font-size="13" font-weight="700" fill="#93C5FD">DSH Host (ctx.provide('mcpIframe'))</text>
+  <text x="44" y="126" font-size="11.5" fill="#CBD5E1">• Extracts _meta.ui.resourceUri</text>
+  <text x="44" y="148" font-size="11.5" fill="#CBD5E1">• Fail-closed allowedTools gate</text>
+  <text x="44" y="170" font-size="11.5" fill="#CBD5E1">• timingSafeEqual sessionToken</text>
+  <text x="44" y="192" font-size="11.5" fill="#CBD5E1">• pendingNotifications cap (100)</text>
+  <text x="44" y="214" font-size="11.5" fill="#CBD5E1">• CLI headless text fallback</text>
+
+  <line x1="276" y1="174" x2="318" y2="174" stroke="#60A5FA" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="322" y="76" width="286" height="196" rx="10" fill="#1E293B" stroke="#D97706" stroke-width="1.5"/>
+  <text x="338" y="100" font-size="13" font-weight="700" fill="#FDE68A">Outer Sandbox Proxy (Isolated Origin)</text>
+  <rect x="338" y="116" width="254" height="58" rx="7" fill="#451A03" stroke="#B45309"/>
+  <text x="350" y="136" font-size="11.5" font-weight="700" fill="#FDE68A">Explicit hostOrigin Verification</text>
+  <text x="350" y="152" font-size="10.5" fill="#FBBF24">Configured origin or document.referrer</text>
+  <text x="350" y="166" font-size="10.5" fill="#FBBF24">Refuses forwarding when null (no '*')</text>
+  <rect x="338" y="186" width="254" height="70" rx="7" fill="#172554" stroke="#2563EB"/>
+  <text x="350" y="206" font-size="11.5" font-weight="700" fill="#BFDBFE">postMessage JSON-RPC 2.0</text>
+  <text x="350" y="222" font-size="10.5" fill="#93C5FD">ui/initialize · tools/call · resources/read</text>
+  <text x="350" y="238" font-size="10.5" fill="#93C5FD">ui/open-link (https:/mailto: only)</text>
+
+  <line x1="608" y1="174" x2="650" y2="174" stroke="#60A5FA" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="654" y="76" width="278" height="196" rx="10" fill="#1E293B" stroke="#22C55E" stroke-width="1.5"/>
+  <text x="670" y="100" font-size="13" font-weight="700" fill="#86EFAC">Inner Guest iframe (ui:// App)</text>
+  <rect x="670" y="118" width="246" height="44" rx="7" fill="#450A0A" stroke="#DC2626"/>
+  <text x="682" y="136" font-size="11.5" font-weight="700" fill="#FECACA">sandbox="allow-scripts"</text>
+  <text x="682" y="152" font-size="10.5" fill="#F87171">NEVER emits allow-same-origin</text>
+  <rect x="670" y="174" width="246" height="82" rx="7" fill="#052E16" stroke="#15803D"/>
+  <text x="682" y="194" font-size="11.5" font-weight="700" fill="#86EFAC">Strict Compiled CSP</text>
+  <text x="682" y="210" font-size="10.5" fill="#4ADE80">default-src 'none'</text>
+  <text x="682" y="226" font-size="10.5" fill="#4ADE80">Injected into real &lt;head&gt; (skips comments)</text>
+  <text x="682" y="242" font-size="10.5" fill="#4ADE80">Explicit https: domains only</text>
+</svg>

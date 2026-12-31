@@ -1,52 +1,102 @@
+<div align="center">
+
 # dsh-mcp-iframe
 
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
+**Double-iframe Sandboxed `ui://` Resource Host Plugin for MCP Apps**
 
-[简体中文](README.md) | English
+`DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
 
-**Zero-dependency MCP Apps (`SEP-1865`, `ui://`) double-iframe sandbox host and `postMessage` JSON-RPC 2.0 bridge for DeepSeek Harness (DSH).**
+[简体中文](README.md) · **English** · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
-> Compatibility: DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · Version `0.1.0` · Apache-2.0 · Community plugin by PerryLink (not affiliated with DeepSeek).
+</div>
 
-## Install & Uninstall
+## Why dsh-mcp-iframe
 
-```sh
-# Install into a DSH profile
+Rendering third-party HTML/JS returned by MCP servers via `ui://` resources directly inside a host page exposes the application to XSS, same-origin credential theft, and unauthorized tool execution. `dsh-mcp-iframe` provides a **fail-closed double-iframe sandbox, strict CSP injection, JSON-RPC 2.0 bridge, and tool allowlist** for DSH, with automatic fallback to text forms or plain text on headless clients.
+
+- **Zero runtime dependencies**: Built on native ESM and Node `crypto`.
+- **Double-iframe isolation**: Both the outer proxy and inner app iframes enforce `sandbox="allow-scripts"` and **never emit `allow-same-origin`**, blocking host DOM and cookie access.
+- **Pluggable host service**: Registers `ctx.provide('mcpIframe', service)` with optional integration for `mcpManager` and `hitlForm`.
+
+## Architecture & Flow
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-mcp-iframe-flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/dsh-mcp-iframe-flow-light.svg">
+  <img alt="dsh-mcp-iframe double-iframe sandbox and JSON-RPC bridge architecture" src="docs/assets/dsh-mcp-iframe-flow-light.svg">
+</picture>
+
+1. **Host resolves `ui://` resource**: Parses the MCP HTML payload and injects a strict CSP into the first real `<head>` tag (skipping HTML comments to prevent comment-spoofing bypasses).
+2. **Double-iframe isolation**: The outer proxy iframe and inner app iframe form an opaque boundary, forwarding messages only after validating an explicit `hostOrigin` (or `new URL(document.referrer).origin`, rejecting `null` and `'*'`).
+3. **Token & allowlist verification**: Every bridged call validates `sessionToken` via `crypto.timingSafeEqual`; `tools/call` enforces `allowedTools` and fails closed when the allowlist is empty.
+4. **Controlled capabilities & headless fallback**: `ui/open-link` permits only `https:` and `mailto:` schemes; headless clients automatically fall back to `hitlForm` or plain-text prompts via `headlessFallback`.
+
+## Quickstart
+
+### Install
+
+```bash
 dsh plugin --profile <name> add dsh-mcp-iframe
-
-# Uninstall
-dsh plugin --profile <name> remove dsh-mcp-iframe
 ```
 
-## Capabilities
+### Basic Usage
 
-- **SEP-1865 Double-Iframe Isolation (`dsh-mcp-iframe/sandbox`)**
-  - Outer separate-origin Sandbox Proxy paired with an inner strict-CSP frame locked to `sandbox="allow-scripts"`.
-  - Hard security invariant: **never emits `allow-same-origin`**, preventing sandbox escape and host Cookie/Storage leakage.
-  - `compileSandboxCsp` defaults to `default-src 'none'` and admits only explicitly declared `https:` origins (rejecting wildcards and plaintext HTTP).
-- **`postMessage` JSON-RPC 2.0 Host Bridge (`dsh-mcp-iframe/bridge`)**
-  - Enforces per-session random `sessionToken` verification to block cross-frame spoofing.
-  - Implements `ui/initialize`, `ui/notifications/initialized` (flushing queued pre-init `tool-result` notifications), `ui/notifications/tool-result`, `ui/notifications/tool-cancelled`, allowlist-gated `tools/call`, `ui://`-scoped `resources/read`, `ui/message`, `ui/update-model-context`, `ui/open-link` (`https:` / `mailto:` only), and `ui/request-display-mode`.
-- **DSH UI Slot & Headless Fallback (`dsh-mcp-iframe/slot`)**
-  - Parses tool `_meta.ui.resourceUri` metadata into `@deepseek-ai/dsh-client-ui-slots` descriptors.
-  - Gracefully degrades to structured text summaries in CLI or headless sessions.
+```js
+import { createSandboxHtml } from 'dsh-mcp-iframe/sandbox';
+import { createBridge } from 'dsh-mcp-iframe/bridge';
+import { renderSlot } from 'dsh-mcp-iframe/slot';
 
-## Package Exports
+// 1. Build double-iframe sandbox HTML with strict CSP
+const html = createSandboxHtml({
+  appHtml: '<html><head></head><body><div id="app"></div></body></html>',
+  connectDomains: ['https://api.example.com'],
+  hostOrigin: 'https://host.example.com',
+});
 
-| Subpath | Purpose |
-| :--- | :--- |
-| `dsh-mcp-iframe` | Cordis plugin entry registering the `dshMcpIframe` service |
-| `dsh-mcp-iframe/sandbox` | `ui://` validator, strict CSP compiler, and double-iframe proxy builder |
-| `dsh-mcp-iframe/bridge` | Session-token verified `postMessage` JSON-RPC 2.0 host bridge |
-| `dsh-mcp-iframe/slot` | `_meta.ui.resourceUri` parser, UI Slot descriptors, and headless fallback |
+// 2. Create JSON-RPC bridge with session token and tool allowlist
+const bridge = createBridge({
+  sessionToken: 'secure-random-token',
+  allowedTools: ['search_docs'],
+  onToolCall: async (name, args) => ({ content: [{ type: 'text', text: `${name} ok` }] }),
+});
 
-## Local Verification
-
-```powershell
-cd D:\DSHproject\repos\dsh-mcp-iframe
-npm.cmd test
+// 3. Render host slot or headless fallback
+const slot = renderSlot({ displayMode: 'inline', headlessFallback: true });
 ```
 
-## Changelog & License
+## Capabilities & Security Boundaries
 
-See [CHANGELOG.md](CHANGELOG.md). Licensed under Apache-2.0.
+| Module | Export Path | Core Mechanism & Security Hardening |
+| :--- | :--- | :--- |
+| **Plugin Entry** | `dsh-mcp-iframe` | Registers `ctx.provide('mcpIframe', service)` with optional `mcpManager` and `hitlForm` hooks |
+| **Double Sandbox & CSP** | `dsh-mcp-iframe/sandbox` | Enforces `sandbox="allow-scripts"` (never `allow-same-origin`); strict `default-src 'none'` CSP with explicit `https:` domains only; skips HTML comments when targeting `<head>` |
+| **JSON-RPC 2.0 Bridge** | `dsh-mcp-iframe/bridge` | Constant-time `crypto.timingSafeEqual` check on `sessionToken`; fail-closed `tools/call` when `allowedTools` is empty; `pendingNotifications` capped at 100; `ui/open-link` restricted to `https:` and `mailto:` |
+| **Host Slot & Fallback** | `dsh-mcp-iframe/slot` | Supports `inline`, `fullscreen`, and `pip` display modes, enforces `maxActiveSessions`, and degrades cleanly in headless environments |
+
+## Configuration
+
+| Key | Type | Default | Description |
+| :--- | :--- | :--- | :--- |
+| `defaultDisplayMode` | `'inline' \| 'fullscreen' \| 'pip'` | `'inline'` | Default UI slot display mode |
+| `allowForms` | `boolean` | `false` | Whether to allow form submission inside the sandbox (`allow-forms`) |
+| `allowDownloads` | `boolean` | `false` | Whether to allow file downloads inside the sandbox (`allow-downloads`) |
+| `allowPopupsToEscapeSandbox` | `boolean` | `false` | Whether popups may escape sandbox restrictions |
+| `hostOrigin` | `string` | `document.referrer` origin | Explicit host origin; rejects `'*'` and `null` |
+| `maxActiveSessions` | `number` | `32` | Maximum number of concurrent active sandbox sessions |
+| `headlessFallback` | `boolean` | `true` | Automatically fall back to text forms or plain text in headless clients |
+
+## Development & License
+
+```bash
+# Run unit tests
+npm test
+
+# Verify 11-language README structure and config sync
+npm run check:readmes
+
+# Run full check (tests + README sync)
+npm run check
+```
+
+- **Requirements**: Node `^24.22.3 || >=26.13.1`, DSH `^0.4.1-alpha.1`
+- **License**: [Apache-2.0](LICENSE)

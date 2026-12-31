@@ -1,52 +1,102 @@
+<div align="center">
+
 # dsh-mcp-iframe
 
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-3366CC?style=flat-square&labelColor=2B3245)](LICENSE)
+**面向 MCP Apps 的双层沙箱隔离 `ui://` 资源宿主插件**
 
-简体中文 | [English](README-en.md)
+`DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
 
-**DeepSeek Harness（DSH）零第三方依赖的 MCP Apps（`SEP-1865`, `ui://`）双层 iframe 沙箱宿主与 `postMessage` JSON-RPC 2.0 桥接插件。**
+**简体中文** · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
-> 兼容性：DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · 版本 `0.1.0` · Apache-2.0 · PerryLink 社区插件，与 DeepSeek 无官方关联。
+</div>
 
-## 安装与卸载
+## 痛点与定位
 
-```sh
-# 安装到指定 DSH profile
+当 MCP 服务器通过 `ui://` 返回交互式前端组件时，直接在主页面渲染第三方 HTML/JS 极易引发 XSS、同源凭证泄露或越权调用工具。`dsh-mcp-iframe` 作为 DSH 的 UI 宿主插件，为 `ui://` 资源提供**默认拒绝（Fail-Closed）的双层 iframe 沙箱、严格 CSP 注入、JSON-RPC 2.0 桥接与权限白名单**，并在无头终端（CLI / 无 UI 客户端）下自动降级为文本表单或纯文本提示。
+
+- **零运行时依赖**：纯原生 ESM 与 Node `crypto`，开箱即用。
+- **双层隔离边界**：外层代理与内层应用 iframe 均强制 `sandbox="allow-scripts"`，**永不输出 `allow-same-origin`**，彻底隔绝主站 Cookie 与 DOM 访问。
+- **可插拔桥接服务**：通过 `ctx.provide('mcpIframe', service)` 暴露统一服务，按需集成 `mcpManager` 与 `hitlForm`。
+
+## 架构与数据流
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/dsh-mcp-iframe-flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/dsh-mcp-iframe-flow-light.svg">
+  <img alt="dsh-mcp-iframe 双层沙箱与 JSON-RPC 桥接架构图" src="docs/assets/dsh-mcp-iframe-flow-light.svg">
+</picture>
+
+1. **宿主解析 `ui://` 资源**：解析 MCP 服务器返回的 HTML 与元信息，在首个真实 `<head>` 标签处注入严格 CSP（自动跳过 HTML 注释，避免注释伪造绕过）。
+2. **双层沙箱隔离**：外层代理 iframe 与内层应用 iframe 形成隔离层，仅在明确校验 `hostOrigin`（或 `new URL(document.referrer).origin`，拒绝 `null` / `'*'`）后转发消息。
+3. **令牌与白名单校验**：每条桥接请求均使用 `crypto.timingSafeEqual` 校验 `sessionToken`；`tools/call` 严格校验 `allowedTools` 白名单，白名单为空时默认拒绝（Fail-Closed）。
+4. **受控能力与无头降级**：`ui/open-link` 仅允许 `https:` 与 `mailto:` 协议；在无图形界面环境下通过 `headlessFallback` 自动退化为 `hitlForm` 或纯文本交互。
+
+## 3 分钟上手
+
+### 安装插件
+
+```bash
 dsh plugin --profile <name> add dsh-mcp-iframe
-
-# 卸载
-dsh plugin --profile <name> remove dsh-mcp-iframe
 ```
 
-## 核心能力
+### 基础使用示例
 
-- **SEP-1865 双层 iframe 强隔离（`dsh-mcp-iframe/sandbox`）**
-  - 外层独立 origin Sandbox Proxy + 内层严格 CSP 锁死 `sandbox="allow-scripts"`。
-  - 硬性安全不变量：**永不输出 `allow-same-origin`**，防止沙箱逃逸与宿主 Cookie / Storage 泄漏。
-  - `compileSandboxCsp` 默认 `default-src 'none'`，仅放行显式声明的 `https:` 域名（拒绝通配符与明文 HTTP）。
-- **`postMessage` JSON-RPC 2.0 双向宿主桥（`dsh-mcp-iframe/bridge`）**
-  - 会话级随机 `sessionToken` 校验，阻断跨帧伪造消息。
-  - 完整实现 `ui/initialize`、`ui/notifications/initialized`（自动冲刷初始化前排队的 `tool-result`）、`ui/notifications/tool-result`、`ui/notifications/tool-cancelled`、白名单门控 `tools/call`、`ui://` 限定的 `resources/read`、`ui/message`、`ui/update-model-context`、`ui/open-link`（仅允许 `https:` / `mailto:`）与 `ui/request-display-mode`。
-- **DSH UI Slot 与无头降级（`dsh-mcp-iframe/slot`）**
-  - 自动解析工具 `_meta.ui.resourceUri`，生成 `@deepseek-ai/dsh-client-ui-slots` 挂载描述符。
-  - 在 CLI 或无图形客户端下自动降级为结构化文本摘要。
+```js
+import { createSandboxHtml } from 'dsh-mcp-iframe/sandbox';
+import { createBridge } from 'dsh-mcp-iframe/bridge';
+import { renderSlot } from 'dsh-mcp-iframe/slot';
 
-## 导出入口
+// 1. 生成注入严格 CSP 的双层沙箱文档
+const html = createSandboxHtml({
+  appHtml: '<html><head></head><body><div id="app"></div></body></html>',
+  connectDomains: ['https://api.example.com'],
+  hostOrigin: 'https://host.example.com',
+});
 
-| 导出路径 | 说明 |
-| :--- | :--- |
-| `dsh-mcp-iframe` | Cordis 插件主入口（注册 `dshMcpIframe` 服务） |
-| `dsh-mcp-iframe/sandbox` | `ui://` URI 校验、严格 CSP 编译与双层 iframe 代理生成 |
-| `dsh-mcp-iframe/bridge` | 会话令牌校验的 `postMessage` JSON-RPC 2.0 宿主桥 |
-| `dsh-mcp-iframe/slot` | `_meta.ui.resourceUri` 解析、UI Slot 描述符与无头降级 |
+// 2. 创建带会话令牌与工具白名单的 JSON-RPC 桥接器
+const bridge = createBridge({
+  sessionToken: 'secure-random-token',
+  allowedTools: ['search_docs'],
+  onToolCall: async (name, args) => ({ content: [{ type: 'text', text: `${name} ok` }] }),
+});
 
-## 本地开发与验收
-
-```powershell
-cd D:\DSHproject\repos\dsh-mcp-iframe
-npm.cmd test
+// 3. 挂载或执行无头降级渲染
+const slot = renderSlot({ displayMode: 'inline', headlessFallback: true });
 ```
 
-## 变更日志与许可
+## 核心能力与安全边界
 
-详见 [CHANGELOG.md](CHANGELOG.md)。本仓库采用 Apache-2.0 许可证。
+| 能力模块 | 导出路径 | 核心机制与安全加固 |
+| :--- | :--- | :--- |
+| **插件入口** | `dsh-mcp-iframe` | 注册 `ctx.provide('mcpIframe', service)`，按需协同 `mcpManager` 与 `hitlForm` |
+| **双层沙箱与 CSP** | `dsh-mcp-iframe/sandbox` | 强制 `sandbox="allow-scripts"`（绝不附加 `allow-same-origin`）；`default-src 'none'` 严格 CSP，仅放行显式 `https:` 域名；跳过 HTML 注释注入首个真实 `<head>` |
+| **JSON-RPC 2.0 桥接** | `dsh-mcp-iframe/bridge` | `crypto.timingSafeEqual` 校验 `sessionToken`；`allowedTools` 为空时拒绝所有 `tools/call`；`pendingNotifications` 队列上限 100 条防内存膨胀；`ui/open-link` 仅放行 `https:` / `mailto:` |
+| **宿主槽位与降级** | `dsh-mcp-iframe/slot` | 支持 `inline` / `fullscreen` / `pip` 三种显示模式，限制 `maxActiveSessions` 并发会话数，无头环境自动降级 |
+
+## 配置说明
+
+| 键 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `defaultDisplayMode` | `'inline' \| 'fullscreen' \| 'pip'` | `'inline'` | UI 槽位默认展示模式 |
+| `allowForms` | `boolean` | `false` | 是否允许沙箱内表单提交（`allow-forms`） |
+| `allowDownloads` | `boolean` | `false` | 是否允许沙箱内触发文件下载（`allow-downloads`） |
+| `allowPopupsToEscapeSandbox` | `boolean` | `false` | 是否允许弹窗脱离沙箱限制 |
+| `hostOrigin` | `string` | `document.referrer` 来源 | 显式宿主 Origin，拒绝 `'*'` 与 `null` |
+| `maxActiveSessions` | `number` | `32` | 允许同时活跃的最大 UI 沙箱会话数 |
+| `headlessFallback` | `boolean` | `true` | 无头客户端下是否自动降级为文本表单或纯文本输出 |
+
+## 开发与许可
+
+```bash
+# 运行单元测试
+npm test
+
+# 校验 11 语 README 结构与配置同步
+npm run check:readmes
+
+# 运行完整检查（测试 + 文档同步）
+npm run check
+```
+
+- **运行环境**：Node `^24.22.3 || >=26.13.1`，DSH `^0.4.1-alpha.1`
+- **开源协议**：[Apache-2.0](LICENSE)

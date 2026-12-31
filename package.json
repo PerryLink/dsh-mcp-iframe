@@ -20,7 +20,8 @@
     "cordis.patch.yml",
     "types.d.ts",
     "README.md",
-    "README-en.md",
+    "README-*.md",
+    "docs/assets/*.svg",
     "CHANGELOG.md",
     "LICENSE"
   ],
@@ -71,6 +72,7 @@
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "check": "node --test test/*.test.mjs"
+    "check:readmes": "node scripts/check-readme-sync.mjs",
+    "check": "node --test test/*.test.mjs && node scripts/check-readme-sync.mjs"
   }
 }

@@ -149,6 +149,14 @@ export function apply(ctx, config = {}) {
     },
   }
 
+  if (typeof ctx?.provide === 'function') {
+    try {
+      ctx.provide('mcpIframe', service)
+    } catch {
+      // Service may already be provided
+    }
+  }
+
   if (typeof ctx?.effect === 'function') {
     ctx.effect(() => () => service.dispose(), 'dsh-mcp-iframe: sessions')
   }

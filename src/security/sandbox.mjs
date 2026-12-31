@@ -170,13 +170,23 @@ export function buildDoubleIframeBundle(options) {
   const parsedUri = parseUiResourceUri(options.resourceUri)
   const cspHeader = compileSandboxCsp(options.csp)
   const sandboxAttr = buildSandboxAttribute(options.permissions)
-  const hostOrigin = options.hostOrigin || '*'
+  const hostOrigin = options.hostOrigin || null
 
   const cspMeta = `<meta http-equiv="Content-Security-Policy" content="${escapeHtmlAttr(cspHeader)}">`
   const rawHtml = String(options.html || '')
-  const innerHtml = /<head[^>]*>/i.test(rawHtml)
-    ? rawHtml.replace(/<head([^>]*)>/i, `<head$1>${cspMeta}`)
-    : `<!doctype html><html><head>${cspMeta}</head><body>${rawHtml}</body></html>`
+  // Inject CSP into the first real <head> tag outside HTML comments (prevents <!-- <head> --> bypass)
+  let innerHtml = null
+  const tokenRe = /<!--[\s\S]*?-->|<head\b[^>]*>/gi
+  let match
+  while ((match = tokenRe.exec(rawHtml)) !== null) {
+    if (match[0].startsWith('<!--')) continue
+    const idx = match.index + match[0].length
+    innerHtml = `${rawHtml.slice(0, idx)}${cspMeta}${rawHtml.slice(idx)}`
+    break
+  }
+  if (innerHtml === null) {
+    innerHtml = `<!doctype html><html><head>${cspMeta}</head><body>${rawHtml}</body></html>`
+  }
 
   const outerProxyHtml = [
     '<!doctype html>',
@@ -187,15 +197,17 @@ export function buildDoubleIframeBundle(options) {
     '<script>',
     `const SESSION_ID = ${JSON.stringify(options.sessionId)};`,
     `const SESSION_TOKEN = ${JSON.stringify(options.sessionToken)};`,
-    `const HOST_ORIGIN = ${JSON.stringify(hostOrigin)};`,
+    `const CONFIGURED_HOST_ORIGIN = ${JSON.stringify(hostOrigin)};`,
+    'const HOST_ORIGIN = CONFIGURED_HOST_ORIGIN || (document.referrer ? new URL(document.referrer).origin : null);',
     `const GUEST_HTML = ${JSON.stringify(innerHtml)};`,
     'const guest = document.getElementById("mcp-guest");',
     'guest.srcdoc = GUEST_HTML;',
     'window.addEventListener("message", (ev) => {',
+    '  if (!HOST_ORIGIN) return;',
     '  if (ev.source === guest.contentWindow) {',
     '    window.parent.postMessage({ __dshMcpIframe: true, sessionId: SESSION_ID, sessionToken: SESSION_TOKEN, payload: ev.data }, HOST_ORIGIN);',
     '  } else if (ev.source === window.parent) {',
-    '    if (HOST_ORIGIN !== "*" && ev.origin !== HOST_ORIGIN) return;',
+    '    if (ev.origin !== HOST_ORIGIN) return;',
     '    const msg = ev.data;',
     '    if (!msg || msg.__dshMcpIframe !== true || msg.sessionToken !== SESSION_TOKEN) return;',
     '    guest.contentWindow?.postMessage(msg.payload, "*");',

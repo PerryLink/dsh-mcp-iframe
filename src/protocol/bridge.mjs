@@ -3,7 +3,7 @@
  * SEP-1865 MCP Apps postMessage JSON-RPC 2.0 Host Bridge session state machine.
  */
 
-import { randomBytes, randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID, timingSafeEqual } from 'node:crypto'
 import {
   MCP_APPS_PROTOCOL_VERSION,
   assertSafeExternalLink,
@@ -77,6 +77,9 @@ export class McpIframeBridgeSession {
   _sendNotificationOrQueue(method, params) {
     const msg = { jsonrpc: '2.0', method, params }
     if (!this.initialized) {
+      if (this.pendingNotifications.length >= 100) {
+        this.pendingNotifications.shift()
+      }
       this.pendingNotifications.push(msg)
       return false
     }
@@ -121,11 +124,14 @@ export class McpIframeBridgeSession {
     if (this.disposed) {
       return null
     }
+    const tokA = typeof envelope?.sessionToken === 'string' ? Buffer.from(envelope.sessionToken, 'utf8') : null
+    const tokB = Buffer.from(this.sessionToken, 'utf8')
+    const tokenOk = Boolean(tokA && tokA.length === tokB.length && timingSafeEqual(tokA, tokB))
     if (
       !envelope ||
       envelope.__dshMcpIframe !== true ||
       envelope.sessionId !== this.sessionId ||
-      envelope.sessionToken !== this.sessionToken
+      !tokenOk
     ) {
       throw new Error('Unauthorized postMessage envelope: session token mismatch')
     }
@@ -188,7 +194,7 @@ export class McpIframeBridgeSession {
       if (method === 'tools/call') {
         const toolName = String(params.name || '')
         if (!toolName) return fail(-32602, 'Missing tool "name"')
-        if (this.allowedTools.size > 0 && !this.allowedTools.has(toolName)) {
+        if (!this.allowedTools.has(toolName)) {
           return fail(-32003, `Tool "${toolName}" is not permitted for this MCP App session`)
         }
         if (!this.onToolCall) {

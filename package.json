@@ -1,6 +1,6 @@
 {
   "name": "dsh-mcp-iframe",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Zero-dependency MCP Apps (SEP-1865, ui://) double-iframe sandbox host and postMessage JSON-RPC 2.0 bridge for DeepSeek Harness, with strict CSP compilation, anti-same-origin enforcement, DSH UI Slot descriptors, and headless fallback.",
   "license": "Apache-2.0",
   "author": "PerryLink",

@@ -4,6 +4,17 @@ All notable changes to `dsh-mcp-iframe` are documented in this file.
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-31
+
+### Security
+
+- Skip leading HTML comments during CSP injection, remove the wildcard postMessage target-origin fallback, and enforce fail-closed tool allowlists plus timing-safe session-token checks.
+- Cap pending notifications at 100 and provide the `mcpIframe` service.
+
+### Changed
+
+- Standardize 11-language READMEs, add dual-theme SVGs, and add the README sync gate.
+
 ## [0.1.1] - 2026-12-31
 
 ### Changed

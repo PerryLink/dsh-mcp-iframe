@@ -6,7 +6,7 @@
 
 **Zero-dependency MCP Apps (`SEP-1865`, `ui://`) double-iframe sandbox host and `postMessage` JSON-RPC 2.0 bridge for DeepSeek Harness (DSH).**
 
-> Compatibility: DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · Version `0.1.0` · Apache-2.0 · Community plugin by PerryLink (not affiliated with DeepSeek).
+> Compatibility: DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · Version `0.1.1` · Apache-2.0 · Community plugin by PerryLink (not affiliated with DeepSeek).
 
 ## Install & Uninstall
 

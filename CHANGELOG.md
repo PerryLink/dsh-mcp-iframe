@@ -4,6 +4,11 @@ All notable changes to `dsh-mcp-iframe` are documented in this file.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
+### Changed
+- Add npm Trusted Publishing (OIDC) publish workflow and repository metadata; publish with provenance.
+
 ## [0.1.0] - 2026-12-31
 
 ### Added

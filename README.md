@@ -6,7 +6,7 @@
 
 **DeepSeek Harness（DSH）零第三方依赖的 MCP Apps（`SEP-1865`, `ui://`）双层 iframe 沙箱宿主与 `postMessage` JSON-RPC 2.0 桥接插件。**
 
-> 兼容性：DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · 版本 `0.1.0` · Apache-2.0 · PerryLink 社区插件，与 DeepSeek 无官方关联。
+> 兼容性：DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · 版本 `0.1.1` · Apache-2.0 · PerryLink 社区插件，与 DeepSeek 无官方关联。
 
 ## 安装与卸载
 

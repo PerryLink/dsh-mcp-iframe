@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "MCP Apps 双层沙箱宿主",
+    "description": "零依赖 MCP Apps（ui://）双层 iframe 隔离沙箱与 JSON-RPC 2.0 桥接宿主：严格 CSP、禁用 allow-same-origin、Fail-Closed 工具白名单与无头降级。",
+    "detail": "docs/MARKET-zh.md"
+  }
+}

@@ -4,6 +4,7 @@
   "description": "Zero-dependency MCP Apps (SEP-1865, ui://) double-iframe sandbox host and postMessage JSON-RPC 2.0 bridge for DeepSeek Harness, with strict CSP compilation, anti-same-origin enforcement, DSH UI Slot descriptors, and headless fallback.",
   "license": "Apache-2.0",
   "author": "PerryLink",
+  "icon": "icon.svg",
   "type": "module",
   "main": "./src/index.mjs",
   "types": "./types.d.ts",
@@ -13,14 +14,18 @@
     "./bridge": "./src/protocol/bridge.mjs",
     "./slot": "./src/host/slot.mjs",
     "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
     "./package.json": "./package.json"
   },
   "files": [
     "src",
     "cordis.patch.yml",
     "types.d.ts",
+    "icon.svg",
+    "locale/*.json",
     "README.md",
     "README-*.md",
+    "docs/*.md",
     "docs/assets/*.svg",
     "CHANGELOG.md",
     "LICENSE"
@@ -69,6 +74,33 @@
       "sandbox",
       "iframe"
     ]
+  },
+  "dshWorkshop": {
+    "schema": "omdsh-workshop-package/v1",
+    "type": "plugin",
+    "integration": {
+      "protocol": "harness-profile",
+      "artifact": "cordis.patch.yml"
+    },
+    "install": {
+      "mode": "transactional",
+      "adapter": "profile-bundle",
+      "failurePolicy": "generation-rollback",
+      "touchesCurrentBeforeActivation": false
+    },
+    "lifecycle": {
+      "activation": "restart-profile",
+      "dispose": "supported"
+    },
+    "permissions": [
+      "ui:sandboxed-iframe",
+      "network:none"
+    ],
+    "compatibility": {
+      "dshVersions": [
+        "0.4.1-alpha.1"
+      ]
+    }
   },
   "scripts": {
     "test": "node --test test/*.test.mjs",

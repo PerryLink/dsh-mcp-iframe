@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "MCP Apps Sandbox Host",
+    "description": "Zero-dependency double-iframe sandbox host and JSON-RPC 2.0 bridge for MCP Apps (ui://) with strict CSP, no allow-same-origin, and headless fallback.",
+    "detail": "docs/MARKET-en.md"
+  }
+}

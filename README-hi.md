@@ -4,11 +4,15 @@
 
 **MCP Apps के लिए डबल-iframe सैंडबॉक्स `ui://` रिसोर्स होस्ट प्लगइन**
 
-`DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
+`v0.1.2` · `DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · **हिन्दी** · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
 </div>
+
+<!-- automd:compat -->
+DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime deps
+<!-- /automd:compat -->
 
 ## समस्या और उद्देश्य
 
@@ -33,13 +37,13 @@ MCP सर्वर द्वारा `ui://` के माध्यम से 
 
 ## त्वरित शुरुआत
 
-### इंस्टॉलेशन
+### 1. इंस्टॉलेशन
 
 ```bash
 dsh plugin --profile <name> add dsh-mcp-iframe
 ```
 
-### बुनियादी उपयोग
+### 2. बुनियादी उपयोग
 
 ```js
 import { createSandboxHtml } from 'dsh-mcp-iframe/sandbox';
@@ -63,6 +67,10 @@ const bridge = createBridge({
 // 3. होस्ट स्लॉट रेंडर करें या हेडलेस फॉलबैक चलाएँ
 const slot = renderSlot({ displayMode: 'inline', headlessFallback: true });
 ```
+
+### 3. सैंडबॉक्स आइसोलेशन और फॉलबैक सत्यापित करें
+
+इंस्टॉलेशन के बाद DSH प्रोफ़ाइल को पुनः प्रारंभ करें। रिपॉज़िटरी में `pnpm run check` चलाकर सख्त CSP इंजेक्शन, `allow-same-origin` रोकथाम, फेल-क्लोज्ड ब्रिज ऑथ और हेडलेस फॉलबैक परीक्षण सत्यापित करें।
 
 ## मुख्य क्षमताएँ और सुरक्षा सीमाएँ
 

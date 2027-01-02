@@ -43,3 +43,9 @@ dsh plugin --profile <name> add dsh-mcp-iframe
 | `hostOrigin` | `document.referrer` 来源 | 显式宿主 Origin（拒绝 `*` 与 `null`） |
 | `maxActiveSessions` | `32` | 同时活跃的最大 UI 沙箱会话数 |
 | `headlessFallback` | `true` | 无头客户端下自动降级为文本表单或纯文本 |
+
+## 安全与隐私边界
+
+- **严格反同源隔离**：外层代理与内层应用 iframe 始终不输出 `allow-same-origin`，阻断第三方 `ui://` 页面读取宿主 Cookie、LocalStorage 或 DOM。
+- **Fail-Closed 权限门禁**：每条 JSON-RPC 请求使用 `crypto.timingSafeEqual` 校验 `sessionToken` 并拒绝 `*` / `null` 来源；`allowedTools` 为空时默认拒绝所有 `tools/call`。
+- **受控外链与有界队列**：`ui/open-link` 仅放行 `https:` 与 `mailto:`，插件自身不发起未声明外网请求；`pendingNotifications` 硬上限 100 条，防止内存膨胀。

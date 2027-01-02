@@ -4,11 +4,15 @@
 
 **MCP Apps 向け二重 iframe サンドボックス `ui://` リソースホストプラグイン**
 
-`DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
+`v0.1.2` · `DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · **日本語** · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
 </div>
+
+<!-- automd:compat -->
+DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime deps
+<!-- /automd:compat -->
 
 ## 課題と位置づけ
 
@@ -33,13 +37,13 @@ MCP サーバーが `ui://` 経由で返すインタラクティブな HTML/JS �
 
 ## クイックスタート
 
-### インストール
+### 1. インストール
 
 ```bash
 dsh plugin --profile <name> add dsh-mcp-iframe
 ```
 
-### 基本的な使い方
+### 2. 基本的な使い方
 
 ```js
 import { createSandboxHtml } from 'dsh-mcp-iframe/sandbox';
@@ -63,6 +67,10 @@ const bridge = createBridge({
 // 3. スロット描画またはヘッドレスフォールバックを実行
 const slot = renderSlot({ displayMode: 'inline', headlessFallback: true });
 ```
+
+### 3. サンドボックス隔離とフォールバックの検証
+
+インストール後にプロファイルを再起動します。リポジトリ内で `pnpm run check` を実行すると、厳格な CSP 注入、`allow-same-origin` 禁止アサーション、フェイルクローズ認証、ヘッドレスフォールバックを検証できます。
 
 ## 主な機能とセキュリティ境界
 

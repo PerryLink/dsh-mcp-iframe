@@ -4,11 +4,15 @@
 
 **Plugin hôte de ressources `ui://` en double iframe isolé pour MCP Apps**
 
-`DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
+`v0.1.2` · `DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · **Français** · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
 </div>
+
+<!-- automd:compat -->
+DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime deps
+<!-- /automd:compat -->
 
 ## Problème et positionnement
 
@@ -33,13 +37,13 @@ Afficher directement dans la page hôte le HTML/JS interactif renvoyé par un se
 
 ## Démarrage rapide
 
-### Installation
+### 1. Installation
 
 ```bash
 dsh plugin --profile <name> add dsh-mcp-iframe
 ```
 
-### Exemple d'utilisation
+### 2. Exemple d'utilisation
 
 ```js
 import { createSandboxHtml } from 'dsh-mcp-iframe/sandbox';
@@ -63,6 +67,10 @@ const bridge = createBridge({
 // 3. Monter le slot hôte ou déclencher le repli headless
 const slot = renderSlot({ displayMode: 'inline', headlessFallback: true });
 ```
+
+### 3. Vérifier l'isolation et le repli headless
+
+Redémarrez le profil DSH après installation. Dans le dépôt, exécutez `pnpm run check` pour vérifier l'injection CSP stricte, l'interdiction de `allow-same-origin`, l'authentification fail-closed du pont et les tests de repli headless.
 
 ## Capacités et limites de sécurité
 

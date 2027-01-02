@@ -4,11 +4,15 @@
 
 **Double-iframe Sandboxed `ui://` Resource Host Plugin for MCP Apps**
 
-`DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
+`v0.1.2` · `DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
 
 [简体中文](README.md) · **English** · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
 </div>
+
+<!-- automd:compat -->
+DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime deps
+<!-- /automd:compat -->
 
 ## Why dsh-mcp-iframe
 
@@ -33,13 +37,13 @@ Rendering third-party HTML/JS returned by MCP servers via `ui://` resources dire
 
 ## Quickstart
 
-### Install
+### 1. Install
 
 ```bash
 dsh plugin --profile <name> add dsh-mcp-iframe
 ```
 
-### Basic Usage
+### 2. Basic Usage
 
 ```js
 import { createSandboxHtml } from 'dsh-mcp-iframe/sandbox';
@@ -63,6 +67,10 @@ const bridge = createBridge({
 // 3. Render host slot or headless fallback
 const slot = renderSlot({ displayMode: 'inline', headlessFallback: true });
 ```
+
+### 3. Verify Sandbox Isolation & Fallback
+
+Restart the DSH profile after installation. In the repository, run `pnpm run check` to verify strict CSP injection, anti-`allow-same-origin` assertions, fail-closed bridge auth, and headless fallback tests.
 
 ## Capabilities & Security Boundaries
 

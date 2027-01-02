@@ -4,11 +4,15 @@
 
 **MCP Apps를 위한 이중 iframe 샌드박스 `ui://` 리소스 호스트 플러그인**
 
-`DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
+`v0.1.2` · `DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · **한국어** · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
 </div>
+
+<!-- automd:compat -->
+DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime deps
+<!-- /automd:compat -->
 
 ## 문제와 역할
 
@@ -33,13 +37,13 @@ MCP 서버가 `ui://`를 통해 반환하는 대화형 HTML/JS를 호스트 페�
 
 ## 빠른 시작
 
-### 설치
+### 1. 설치
 
 ```bash
 dsh plugin --profile <name> add dsh-mcp-iframe
 ```
 
-### 기본 사용 예시
+### 2. 기본 사용 예시
 
 ```js
 import { createSandboxHtml } from 'dsh-mcp-iframe/sandbox';
@@ -63,6 +67,10 @@ const bridge = createBridge({
 // 3. 호스트 슬롯 렌더링 또는 헤드리스 폴백 실행
 const slot = renderSlot({ displayMode: 'inline', headlessFallback: true });
 ```
+
+### 3. 샌드박스 격리 및 폴백 검증
+
+설치 후 프로파일을 재시작하세요. 저장소에서 `pnpm run check`를 실행해 엄격한 CSP 주입, `allow-same-origin` 차단 검증, Fail-Closed 브리지 인증 및 헤드리스 폴백 테스트를 확인할 수 있습니다.
 
 ## 핵심 기능 및 보안 경계
 

@@ -4,11 +4,15 @@
 
 **面向 MCP Apps 的双层沙箱隔离 `ui://` 资源宿主插件**
 
-`DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
+`v0.1.2` · `DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
 
 **简体中文** · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
 </div>
+
+<!-- automd:compat -->
+DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime deps
+<!-- /automd:compat -->
 
 ## 痛点与定位
 
@@ -33,13 +37,13 @@
 
 ## 3 分钟上手
 
-### 安装插件
+### 1. 安装插件
 
 ```bash
 dsh plugin --profile <name> add dsh-mcp-iframe
 ```
 
-### 基础使用示例
+### 2. 基础使用示例
 
 ```js
 import { createSandboxHtml } from 'dsh-mcp-iframe/sandbox';
@@ -63,6 +67,10 @@ const bridge = createBridge({
 // 3. 挂载或执行无头降级渲染
 const slot = renderSlot({ displayMode: 'inline', headlessFallback: true });
 ```
+
+### 3. 本地校验沙箱隔离与降级
+
+安装后重启 profile 生效；在源码目录可运行 `pnpm run check` 校验 CSP 注入、反 `allow-same-origin` 断言、Fail-Closed 桥接鉴权与无头降级测试。
 
 ## 核心能力与安全边界
 

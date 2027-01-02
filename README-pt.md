@@ -4,11 +4,15 @@
 
 **Plugin host de recursos `ui://` em sandbox de duplo iframe para MCP Apps**
 
-`DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
+`v0.1.2` · `DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · **Português** · [Français](README-fr.md) · [Deutsch](README-de.md) · [Русский](README-ru.md)
 
 </div>
+
+<!-- automd:compat -->
+DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime deps
+<!-- /automd:compat -->
 
 ## Problema e objetivo
 
@@ -33,13 +37,13 @@ Renderizar HTML/JS interativo retornado por servidores MCP via `ui://` diretamen
 
 ## Início rápido
 
-### Instalação
+### 1. Instalação
 
 ```bash
 dsh plugin --profile <name> add dsh-mcp-iframe
 ```
 
-### Uso básico
+### 2. Uso básico
 
 ```js
 import { createSandboxHtml } from 'dsh-mcp-iframe/sandbox';
@@ -63,6 +67,10 @@ const bridge = createBridge({
 // 3. Renderizar slot do host ou fallback headless
 const slot = renderSlot({ displayMode: 'inline', headlessFallback: true });
 ```
+
+### 3. Verificar isolamento e fallback headless
+
+Reinicie o perfil do DSH após a instalação. No repositório, execute `pnpm run check` para validar a injeção estrita de CSP, a proibição de `allow-same-origin`, a autenticação fail-closed da ponte e os testes de fallback headless.
 
 ## Capacidades e limites de segurança
 

@@ -43,3 +43,9 @@ dsh plugin --profile <name> add dsh-mcp-iframe
 | `hostOrigin` | `document.referrer` origin | Explicit host origin (rejects `*` and `null`) |
 | `maxActiveSessions` | `32` | Maximum concurrent UI sandbox sessions |
 | `headlessFallback` | `true` | Auto-degrade to text forms or plain text when headless |
+
+## Security & Privacy Boundaries
+
+- **Strict anti-same-origin isolation**: Neither the outer proxy nor inner app iframe ever emits `allow-same-origin`, preventing untrusted `ui://` pages from reading host cookies, storage, or DOM.
+- **Fail-closed bridge auth**: Every JSON-RPC call validates `sessionToken` with `crypto.timingSafeEqual` and rejects `*` / `null` origins; `tools/call` denies all calls when `allowedTools` is empty.
+- **Bounded links and queues**: `ui/open-link` permits only `https:` and `mailto:`, the plugin makes no undeclared outbound requests, and `pendingNotifications` caps at 100 entries to prevent memory growth.

@@ -4,11 +4,15 @@
 
 **Хост-плагин двойной iframe-песочницы для `ui://`-ресурсов MCP Apps**
 
-`DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
+`v0.1.2` · `DSH ^0.4.1-alpha.1` · `Node ^24.22.3 || >=26.13.1` · `Zero Runtime Deps` · `Apache-2.0`
 
 [简体中文](README.md) · [English](README-en.md) · [繁體中文](README-zh-TW.md) · [日本語](README-ja.md) · [한국어](README-ko.md) · [हिन्दी](README-hi.md) · [Español](README-es.md) · [Português](README-pt.md) · [Français](README-fr.md) · [Deutsch](README-de.md) · **Русский**
 
 </div>
+
+<!-- automd:compat -->
+DSH `^0.4.1-alpha.1` · Node `^24.22.3 || >=26.13.1` · Apache-2.0 · Zero runtime deps
+<!-- /automd:compat -->
 
 ## Проблема и назначение
 
@@ -33,13 +37,13 @@
 
 ## Быстрый старт
 
-### Установка
+### 1. Установка
 
 ```bash
 dsh plugin --profile <name> add dsh-mcp-iframe
 ```
 
-### Базовый пример
+### 2. Базовый пример
 
 ```js
 import { createSandboxHtml } from 'dsh-mcp-iframe/sandbox';
@@ -63,6 +67,10 @@ const bridge = createBridge({
 // 3. Отрендерить слот хоста или выполнить headless-фолбэк
 const slot = renderSlot({ displayMode: 'inline', headlessFallback: true });
 ```
+
+### 3. Проверка изоляции и headless-фолбэка
+
+Перезапустите профиль DSH после установки. В репозитории выполните `pnpm run check` для проверки строгой инъекции CSP, запрета `allow-same-origin`, fail-closed аутентификации моста и тестов headless-фолбэка.
 
 ## Возможности и границы безопасности
 
